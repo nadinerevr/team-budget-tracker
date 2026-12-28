@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Team Budget &amp; Expense Tracker — Nadine Revandra</title>
+  <meta name="description" content="Minimalist interactive web dashboard for tracking division budgets, expenses, and financial summaries." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand-group">
+        <a href="https://nadinerevr.github.io/" class="back-link">&larr; Portfolio</a>
+        <span class="divider" aria-hidden="true">/</span>
+        <span class="app-title">Team Budget Tracker</span>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-ghost" id="export-csv-btn">Export CSV</button>
+        <button type="button" class="btn btn-ghost" id="reset-demo-btn">Reset Demo</button>
+        <button type="button" class="theme-btn" id="theme-toggle" aria-label="Toggle color theme" title="Toggle light/dark mode">◐</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="page-head">
+      <div>
+        <p class="mono-label">FINANCE &amp; BUDGETING DASHBOARD &middot; DEMO</p>
+        <h1>Division Budget &amp; Expense Ledger</h1>
+        <p class="subtitle">Track allocated funds, monitor division utilization, and export clean financial records.</p>
+      </div>
+      <div class="currency-pill">Currency: <strong>IDR (Rp)</strong></div>
+    </section>
+
+    <!-- KPI Cards -->
+    <section class="kpi-grid" aria-label="Budget summary">
+      <article class="card kpi-card">
+        <span class="mono-label">TOTAL BUDGET</span>
+        <p class="kpi-value" id="kpi-budget">Rp 0</p>
+        <span class="kpi-sub">4 active divisions</span>
+      </article>
+      <article class="card kpi-card">
+        <span class="mono-label">TOTAL SPENT</span>
+        <p class="kpi-value" id="kpi-spent">Rp 0</p>
+        <span class="kpi-sub" id="kpi-count">0 recorded expenses</span>
+      </article>
+      <article class="card kpi-card">
+        <span class="mono-label">REMAINING BALANCE</span>
+        <p class="kpi-value" id="kpi-remaining">Rp 0</p>
+        <span class="kpi-sub">Available across divisions</span>
+      </article>
+      <article class="card kpi-card">
+        <span class="mono-label">UTILIZATION</span>
+        <p class="kpi-value" id="kpi-util">0%</p>
+        <div class="mini-bar"><div class="mini-bar-fill" id="kpi-util-bar"></div></div>
+      </article>
+    </section>
+
+    <!-- Main Grid: Division Allocation + Add Expense -->
+    <section class="workspace-grid">
+      <article class="card">
+        <div class="card-head">
+          <h2>Division Allocation</h2>
+          <span class="mono-label">SPENT / BUDGET</span>
+        </div>
+        <div class="division-list" id="division-list"></div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>Log New Expense</h2>
+          <span class="mono-label">LIVE ENTRY</span>
+        </div>
+        <form id="expense-form" class="expense-form">
+          <div class="field">
+            <label for="exp-desc">Description</label>
+            <input type="text" id="exp-desc" name="desc" placeholder="e.g., Lithium battery pack cells" required maxlength="80" />
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="exp-division">Division</label>
+              <select id="exp-division" name="division" required>
+                <option value="Prototype Vehicle">Prototype Vehicle</option>
+                <option value="Electrical & Telemetry">Electrical &amp; Telemetry</option>
+                <option value="Competition Logistics">Competition Logistics</option>
+                <option value="Internal & Operations">Internal &amp; Operations</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="exp-status">Status</label>
+              <select id="exp-status" name="status" required>
+                <option value="Approved">Approved</option>
+                <option value="Pending">Pending</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="exp-amount">Amount (IDR)</label>
+              <input type="number" id="exp-amount" name="amount" placeholder="1500000" min="1000" step="1000" required />
+            </div>
+            <div class="field">
+              <label for="exp-date">Date</label>
+              <input type="date" id="exp-date" name="date" required />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary full-width">Add Expense to Ledger</button>
+        </form>
+      </article>
+    </section>
+
+    <!-- Expense Table -->
+    <section class="card ledger-card">
+      <div class="ledger-head">
+        <div>
+          <h2>Expense Ledger</h2>
+          <p class="subtitle-sm">Filter by division or keyword; data persists locally in your browser.</p>
+        </div>
+        <div class="ledger-controls">
+          <input type="search" id="search-input" class="search-input" placeholder="Search description..." aria-label="Search expenses" />
+          <select id="filter-division" class="filter-select" aria-label="Filter by division">
+            <option value="all">All Divisions</option>
+            <option value="Prototype Vehicle">Prototype Vehicle</option>
+            <option value="Electrical & Telemetry">Electrical &amp; Telemetry</option>
+            <option value="Competition Logistics">Competition Logistics</option>
+            <option value="Internal & Operations">Internal &amp; Operations</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="ledger-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Description</th>
+              <th>Division</th>
+              <th>Status</th>
+              <th class="num">Amount</th>
+              <th class="num">Action</th>
+            </tr>
+          </thead>
+          <tbody id="ledger-body"></tbody>
+        </table>
+      </div>
+      <p class="empty-state" id="empty-state" hidden>No expenses match your current filter.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>Designed &amp; built by <a href="https://nadinerevr.github.io/">Nadine Revandra</a></p>
+      <a href="https://github.com/nadinerevr/team-budget-tracker" target="_blank" rel="noopener noreferrer">View Source on GitHub &nearr;</a>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
